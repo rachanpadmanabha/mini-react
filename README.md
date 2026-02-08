@@ -382,6 +382,20 @@ These are intentional simplifications to keep the code educational and readable!
 
 ---
 
+## 🌐 Deploy (GitHub Pages)
+
+This repo is set up for **GitHub Pages**. To deploy:
+
+1. On GitHub, open **Settings** → **Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Choose branch **main**, folder **/ (root)**.
+4. Click **Save**. Your site will be at:
+   - **https://rachanpadmanabha.github.io/mini-react/**
+
+Open `index.html` or any `demo-*.html` from that URL to try the demos in the browser.
+
+---
+
 ## 📝 License
 
 MIT - Feel free to learn from and modify this code!
