@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎉 Mini React + Mini Babel - Complete Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .header {
+      text-align: center;
+      color: white;
+      padding: 40px 20px;
+    }
+    .header h1 {
+      font-size: 48px;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .header p {
+      font-size: 20px;
+      opacity: 0.9;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .panel h2 {
+      color: #667eea;
+      margin-bottom: 15px;
+      font-size: 24px;
+      border-bottom: 3px solid #667eea;
+      padding-bottom: 10px;
+    }
+    .code-editor {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      overflow-x: auto;
+      margin: 15px 0;
+      line-height: 1.6;
+    }
+    textarea.code-editor {
+      width: 100%;
+      min-height: 300px;
+      resize: vertical;
+      border: none;
+      outline: none;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    button.secondary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+    }
+    button.success {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+    }
+    .render-output {
+      background: #f5f7fa;
+      border: 3px solid #667eea;
+      border-radius: 8px;
+      padding: 20px;
+      min-height: 150px;
+      margin-top: 15px;
+    }
+    .info-box {
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      color: #333;
+    }
+    .info-box h3 {
+      margin-bottom: 10px;
+      color: #667eea;
+    }
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin: 30px 0;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      padding: 15px;
+    }
+    .step::after {
+      content: '→';
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 24px;
+      color: #667eea;
+    }
+    .step:last-child::after {
+      content: '';
+    }
+    .step-number {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 50%;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 15px 0;
+    }
+    .full-width {
+      grid-column: 1 / -1;
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .highlight {
+      background: #ffeb3b;
+      color: #000;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    
+    /* App-specific styles */
+    .counter {
+      text-align: center;
+      padding: 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    .count-display {
+      font-size: 72px;
+      font-weight: bold;
+      margin: 20px 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .todo-app {
+      background: #f5f7fa;
+      padding: 25px;
+      border-radius: 12px;
+    }
+    .todo-input {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .todo-item {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .todo-item button {
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 Mini React + Mini Babel</h1>
+    <p>A Complete React Implementation from Scratch!</p>
+  </div>
+
+  <div class="container">
+    <!-- Flow Diagram -->
+    <div class="step-indicator">
+      <div class="step">
+        <div class="step-number">1</div>
+        <strong>Write JSX</strong>
+        <div>&lt;div&gt;Hello&lt;/div&gt;</div>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <strong>Transform</strong>
+        <div>Mini Babel</div>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <strong>JavaScript</strong>
+        <div>createElement(...)</div>
+      </div>
+      <div class="step">
+        <div class="step-number">4</div>
+        <strong>Render</strong>
+        <div>Mini React</div>
+      </div>
+      <div class="step">
+        <div class="step-number">5</div>
+        <strong>DOM</strong>
+        <div>Browser Display</div>
+      </div>
+    </div>
+
+    <!-- Interactive Transformer -->
+    <div class="panel full-width">
+      <h2>🔄 Live JSX Transformer & Renderer</h2>
+      <div class="info-box">
+        <h3>How it works:</h3>
+        <p>1. Write JSX code below → 2. Our Mini Babel transforms it → 3. Our Mini React renders it!</p>
+        <p><strong>⚠️ Note:</strong> Our mini-babel handles basic JSX well. For complex examples with function components and hooks, use <code>demo-jsx.html</code> with real Babel instead!</p>
+      </div>
+
+      <div class="demo-grid">
+        <div>
+          <h3 style="color: #667eea; margin-bottom: 10px;">📝 Your JSX Code</h3>
+          <textarea id="jsx-input" class="code-editor" placeholder="Write JSX here..."></textarea>
+          <div class="examples-grid">
+            <button onclick="loadCounter()">Counter Example</button>
+            <button onclick="loadTodoList()">Todo List</button>
+            <button onclick="loadGreeting()">Greeting</button>
+            <button onclick="loadNested()">Nested Elements</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="color: #667eea; margin-bottom: 10px;">⚙️ Transformed JavaScript</h3>
+          <div id="transformed-output" class="code-editor"></div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin: 20px 0;">
+        <button onclick="transformCode()" class="secondary">🔄 Transform JSX</button>
+        <button onclick="renderCode()" class="success">▶️ Transform & Render</button>
+      </div>
+
+      <div>
+        <h3 style="color: #667eea; margin-bottom: 10px;">🎨 Rendered Output</h3>
+        <div id="render-output" class="render-output"></div>
+      </div>
+    </div>
+
+    <!-- What We Built -->
+    <div class="demo-grid">
+      <div class="panel">
+        <h2>⚛️ Mini React Features</h2>
+        <ul style="line-height: 2;">
+          <li>✅ <strong>Fiber Architecture</strong> - Non-blocking rendering</li>
+          <li>✅ <strong>Reconciliation</strong> - Efficient DOM updates</li>
+          <li>✅ <strong>Function Components</strong> - Modern React style</li>
+          <li>✅ <strong>Hooks</strong>:
+            <ul style="margin-left: 20px;">
+              <li>• useState</li>
+              <li>• useEffect</li>
+              <li>• useRef</li>
+              <li>• useMemo</li>
+              <li>• useCallback</li>
+              <li>• useContext</li>
+            </ul>
+          </li>
+          <li>✅ <strong>Event Handling</strong> - onClick, onChange, etc.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>🛠️ Mini Babel Features</h2>
+        <ul style="line-height: 2;">
+          <li>✅ <strong>JSX Parsing</strong> - Character-by-character</li>
+          <li>✅ <strong>Tag Recognition</strong> - &lt;div&gt;, &lt;Component&gt;</li>
+          <li>✅ <strong>Props Parsing</strong> - className="..." onClick={...}</li>
+          <li>✅ <strong>Children Parsing</strong> - Text, expressions, nested JSX</li>
+          <li>✅ <strong>Code Generation</strong> - createElement calls</li>
+          <li>✅ <strong>Self-closing Tags</strong> - &lt;input /&gt;</li>
+          <li>✅ <strong>Expressions</strong> - {variable}, {function()}</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Live Demo App -->
+    <div class="panel full-width">
+      <h2>🎮 Live Interactive Demo</h2>
+      <div id="demo-app"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="info-box full-width">
+      <h3>📊 What We Built:</h3>
+      <div class="demo-grid">
+        <div>
+          <h4>Mini React:</h4>
+          <ul>
+            <li>~480 lines of code</li>
+            <li>6 hooks implemented</li>
+            <li>Full reconciliation algorithm</li>
+            <li>Fiber-based rendering</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Mini Babel:</h4>
+          <ul>
+            <li>~340 lines of code</li>
+            <li>Character-by-character parser</li>
+            <li>Handles JSX → JavaScript</li>
+            <li>Recursive descent parser</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top: 15px;"><strong>Total: ~820 lines</strong> to rebuild React's core functionality! 🎉</p>
+    </div>
+  </div>
+
+  <!-- Load our libraries -->
+  <script src="mini-react.js"></script>
+  <script src="mini-babel.js"></script>
+
+  <script>
+    // Initialize transformer
+    const transformer = new AdvancedJSXTransformer('MiniReact.createElement');
+    const useHook = MiniReact.useState;
+    const useEffectHook = MiniReact.useEffect;
+    const useRefHook = MiniReact.useRef;
+
+    // Example templates
+    const examples = {
+      counter: `<div className="counter">
+  <h2>Simple Counter</h2>
+  <div className="count-display">0</div>
+  <button>➖</button>
+  <button>➕</button>
+  <button>Reset</button>
+</div>`,
+
+      todoList: `<div className="todo-app">
+  <h2>📝 Todo List Structure</h2>
+  <input className="todo-input" placeholder="Add todo..." />
+  <button>Add</button>
+  <div className="todo-item">
+    <span>Learn React</span>
+    <button>Delete</button>
+  </div>
+  <div className="todo-item">
+    <span>Build Mini React</span>
+    <button>Delete</button>
+  </div>
+</div>`,
+
+      greeting: `<div>
+  <h1>Hello, World!</h1>
+  <input placeholder="Your name..." />
+</div>`,
+
+      nested: `<div className="panel">
+  <h2>Nested Elements</h2>
+  <div>
+    <p>This demonstrates nested JSX</p>
+    <ul>
+      <li>First item</li>
+      <li>Second item</li>
+      <li>Third item</li>
+    </ul>
+    <button onClick={() => alert("Clicked!")}>Click Me</button>
+  </div>
+</div>`
+    };
+
+    function loadCounter() {
+      document.getElementById('jsx-input').value = examples.counter;
+      transformCode();
+    }
+
+    function loadTodoList() {
+      document.getElementById('jsx-input').value = examples.todoList;
+      transformCode();
+    }
+
+    function loadGreeting() {
+      document.getElementById('jsx-input').value = examples.greeting;
+      transformCode();
+    }
+
+    function loadNested() {
+      document.getElementById('jsx-input').value = examples.nested;
+      transformCode();
+    }
+
+    function transformCode() {
+      const input = document.getElementById('jsx-input').value;
+      try {
+        let output = transformer.transform(input);
+        
+        // Check if there's still JSX in the output
+        if (output.includes('<') && output.includes('>') && /<[a-zA-Z]/.test(output)) {
+          // Try the simple transformer as fallback
+          const simpleTransformer = new JSXTransformer('MiniReact.createElement');
+          output = simpleTransformer.transform(input);
+        }
+        
+        document.getElementById('transformed-output').textContent = output;
+        console.log('✅ Transformation successful!');
+      } catch (error) {
+        document.getElementById('transformed-output').textContent = `Error: ${error.message}\n\nStack: ${error.stack}`;
+        console.error('❌ Transformation error:', error);
+      }
+    }
+
+    function renderCode() {
+      transformCode();
+      const jsCode = document.getElementById('transformed-output').textContent;
+      
+      if (jsCode.startsWith('Error:')) {
+        alert('Fix transformation errors first!');
+        return;
+      }
+
+      try {
+        // Check if code still contains JSX
+        if (/<[a-zA-Z][^>]*>/.test(jsCode)) {
+          throw new Error('JSX transformation incomplete. Code still contains JSX tags.');
+        }
+        
+        // Evaluate the transformed code
+        const element = eval(jsCode);
+        
+        // Render it
+        const container = document.getElementById('render-output');
+        container.innerHTML = '';
+        MiniReact.render(element, container);
+        
+        console.log('✅ Rendered successfully!');
+      } catch (error) {
+        document.getElementById('render-output').innerHTML = 
+          `<div style="color: red; padding: 20px;">
+            <strong>Runtime Error:</strong> ${error.message}
+            <br><br>
+            <small>If you see "unexpected token '<'", the JSX wasn't fully transformed.</small>
+            <br>
+            <small>Try using simpler JSX patterns or the preset examples.</small>
+          </div>`;
+        console.error('❌ Runtime error:', error);
+      }
+    }
+
+    // Render the built-in demo app
+    function DemoApp() {
+      const [activeTab, setActiveTab] = useHook('counter');
+
+      function CounterTab() {
+        const [count, setCount] = useHook(0);
+
+        return MiniReact.createElement('div', { className: 'counter' },
+          MiniReact.createElement('h2', null, '🔢 Counter'),
+          MiniReact.createElement('div', { className: 'count-display' }, count.toString()),
+          MiniReact.createElement('button', { onClick: () => setCount(count - 1) }, '➖ Decrement'),
+          MiniReact.createElement('button', { onClick: () => setCount(count + 1) }, '➕ Increment'),
+          MiniReact.createElement('button', { onClick: () => setCount(0) }, '🔄 Reset')
+        );
+      }
+
+      function TodoTab() {
+        const [todos, setTodos] = useHook(['Learn Fiber', 'Build Hooks', 'Master JSX']);
+        const [input, setInput] = useHook('');
+
+        return MiniReact.createElement('div', { className: 'todo-app' },
+          MiniReact.createElement('h2', null, '📝 Todos'),
+          MiniReact.createElement('input', {
+            className: 'todo-input',
+            value: input,
+            onInput: (e) => setInput(e.target.value),
+            placeholder: 'New todo...'
+          }),
+          MiniReact.createElement('button', {
+            onClick: () => {
+              if (input.trim()) {
+                setTodos([...todos, input]);
+                setInput('');
+              }
+            }
+          }, 'Add'),
+          MiniReact.createElement('div', null,
+            ...todos.map((todo, i) =>
+              MiniReact.createElement('div', { className: 'todo-item', key: i },
+                MiniReact.createElement('span', null, todo),
+                MiniReact.createElement('button', {
+                  onClick: () => setTodos(todos.filter((_, idx) => idx !== i))
+                }, '❌')
+              )
+            )
+          )
+        );
+      }
+
+      return MiniReact.createElement('div', null,
+        MiniReact.createElement('div', { style: { textAlign: 'center', marginBottom: '20px' } },
+          MiniReact.createElement('button', {
+            onClick: () => setActiveTab('counter'),
+            style: { background: activeTab === 'counter' ? '#667eea' : '#ccc' }
+          }, 'Counter'),
+          MiniReact.createElement('button', {
+            onClick: () => setActiveTab('todo'),
+            style: { background: activeTab === 'todo' ? '#667eea' : '#ccc' }
+          }, 'Todo List')
+        ),
+        activeTab === 'counter' ? MiniReact.createElement(CounterTab) : MiniReact.createElement(TodoTab)
+      );
+    }
+
+    // Initial render
+    MiniReact.render(
+      MiniReact.createElement(DemoApp),
+      document.getElementById('demo-app')
+    );
+
+    // Load counter example by default
+    loadCounter();
+
+    console.log('🎉 Mini React + Mini Babel loaded successfully!');
+    console.log('📚 Try the examples or write your own JSX!');
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini React - Step 2: Reconciliation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { color: #61dafb; }
+    .info {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .counter {
+      background: #fff3e0;
+      padding: 20px;
+      border-radius: 4px;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .count {
+      font-size: 48px;
+      font-weight: bold;
+      color: #ff6f00;
+      margin: 20px 0;
+    }
+    button {
+      background: #61dafb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #4fa8c5;
+    }
+    .highlight {
+      background: #ffeb3b;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    code {
+      background: #f4f4f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="mini-react.js"></script>
+  <script>
+    const h = MiniReact.createElement;
+    
+    let count = 0;
+
+    function renderApp() {
+      const element = h(
+        "div",
+        { className: "container" },
+        h("h1", null, "🔄 Mini React - Reconciliation"),
+        h(
+          "div",
+          { className: "info" },
+          h("h2", null, "What is Reconciliation?"),
+          h("p", null, "Reconciliation is React's diffing algorithm. Instead of recreating the entire DOM, it:"),
+          h("ul", null,
+            h("li", null, h("span", { className: "highlight" }, "COMPARES"), " old virtual DOM with new"),
+            h("li", null, h("span", { className: "highlight" }, "DETECTS"), " what actually changed"),
+            h("li", null, h("span", { className: "highlight" }, "UPDATES"), " only what's necessary")
+          )
+        ),
+        h(
+          "div",
+          { className: "counter" },
+          h("h3", null, "Interactive Demo"),
+          h("p", null, "Click the buttons and watch the console!"),
+          h("div", { className: "count" }, count.toString()),
+          h("button", { 
+            onClick: () => {
+              console.log("➕ Increment clicked!");
+              console.log("Old count:", count);
+              count++;
+              console.log("New count:", count);
+              console.log("🔄 Re-rendering with reconciliation...");
+              renderApp();
+            }
+          }, "Increment"),
+          h("button", { 
+            onClick: () => {
+              console.log("➖ Decrement clicked!");
+              console.log("Old count:", count);
+              count--;
+              console.log("New count:", count);
+              console.log("🔄 Re-rendering with reconciliation...");
+              renderApp();
+            }
+          }, "Decrement"),
+          h("button", { 
+            onClick: () => {
+              console.log("🔄 Reset clicked!");
+              count = 0;
+              console.log("Count reset to:", count);
+              renderApp();
+            }
+          }, "Reset")
+        ),
+        h(
+          "div",
+          { className: "info" },
+          h("h3", null, "What's happening under the hood:"),
+          h("ol", null,
+            h("li", null, "You click a button"),
+            h("li", null, "We call ", h("code", null, "renderApp()"), " again"),
+            h("li", null, "Reconciliation compares old vs new fiber tree"),
+            h("li", null, "Only the ", h("code", null, "count"), " text node is updated!"),
+            h("li", null, "Buttons, divs, everything else is ", h("span", { className: "highlight" }, "REUSED"))
+          )
+        )
+      );
+
+      MiniReact.render(element, document.getElementById("root"));
+    }
+
+    console.log("🚀 Initial render");
+    renderApp();
+    console.log("✅ Try clicking the buttons and watch this console!");
+  </script>
+</body>
+</html>
+

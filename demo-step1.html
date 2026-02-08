@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini React - Step 1: Fiber Architecture</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { color: #61dafb; }
+    .info {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    code {
+      background: #f4f4f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="mini-react.js"></script>
+  <script>
+    // Use an alias to avoid conflict with DOM's createElement
+    const h = MiniReact.createElement;
+
+    // Create a virtual DOM structure
+    const element = h(
+      "div",
+      { className: "container" },
+      h("h1", null, "🚀 Mini React - Fiber Architecture"),
+      h(
+        "div",
+        { className: "info" },
+        h("h2", null, "What just happened?"),
+        h("p", null, "This page was rendered using Fiber architecture!"),
+        h("p", null, "Open DevTools Console and type: "),
+        h("code", null, "performance.now()"),
+        h("p", null, "The rendering didn't block the browser!")
+      ),
+      h("h3", null, "Key Concepts:"),
+      h("ul", null,
+        h("li", null, "Work is broken into small units (fibers)"),
+        h("li", null, "Rendering uses requestIdleCallback"),
+        h("li", null, "Browser can interrupt rendering if needed"),
+        h("li", null, "Main thread stays responsive")
+      )
+    );
+
+    console.log("Virtual DOM structure:", element);
+    console.log("Starting render with Fiber...");
+    
+    // Render it
+    MiniReact.render(element, document.getElementById("root"));
+    
+    console.log("Render scheduled! Work will complete during browser idle time.");
+  </script>
+</body>
+</html>
+

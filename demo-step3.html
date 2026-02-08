@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini React - Step 3: Function Components</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { color: #61dafb; }
+    .info {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .card {
+      background: #f3e5f5;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 10px 0;
+      border-left: 4px solid #9c27b0;
+    }
+    .greeting {
+      background: #e8f5e9;
+      padding: 20px;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 20px;
+      margin: 20px 0;
+    }
+    code {
+      background: #f4f4f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+    pre {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="mini-react.js"></script>
+  <script>
+    const h = MiniReact.createElement;
+    
+    // Function Component 1: Simple greeting
+    function Greeting(props) {
+      return h("div", { className: "greeting" }, 
+        "👋 Hello, ", props.name, "!"
+      );
+    }
+
+    // Function Component 2: Card with props
+    function Card(props) {
+      return h("div", { className: "card" },
+        h("h3", null, props.title),
+        h("p", null, props.description)
+      );
+    }
+
+    // Function Component 3: App (uses other components)
+    function App(props) {
+      return h("div", { className: "container" },
+        h("h1", null, "⚛️ Mini React - Function Components"),
+        
+        h("div", { className: "info" },
+          h("h2", null, "What are Function Components?"),
+          h("p", null, "Components defined as JavaScript functions:"),
+          h("pre", null, `function Greeting(props) {
+  return h("div", null, "Hello, ", props.name);
+}`),
+          h("p", null, "They receive props and return elements!")
+        ),
+
+        h(Greeting, { name: "World" }),
+        h(Greeting, { name: "React Learner" }),
+
+        h("h2", null, "Composing Components"),
+        h("p", null, "Components can use other components:"),
+        
+        h(Card, { 
+          title: "Reusability", 
+          description: "Write once, use many times with different props"
+        }),
+        h(Card, { 
+          title: "Composition", 
+          description: "Build complex UIs from simple components"
+        }),
+        h(Card, { 
+          title: "Abstraction", 
+          description: "Hide complexity behind clean interfaces"
+        }),
+
+        h("div", { className: "info" },
+          h("h3", null, "How it works:"),
+          h("ul", null,
+            h("li", null, "Function components are just functions"),
+            h("li", null, "They don't create their own DOM nodes"),
+            h("li", null, "We call them and get their children"),
+            h("li", null, "The children get rendered into the parent's DOM")
+          )
+        )
+      );
+    }
+
+    console.log("🚀 Rendering with Function Components!");
+    MiniReact.render(
+      h(App, null),
+      document.getElementById("root")
+    );
+    console.log("✅ Check the DOM - all components rendered!");
+  </script>
+</body>
+</html>
+

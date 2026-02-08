@@ -1,0 +1,17 @@
+{
+  "name": "mini-react",
+  "version": "1.0.0",
+  "description": "React from Scratch",
+  "main": "mini-react.js",
+  "scripts": {
+    "build": "node build-with-babel.js",
+    "build:no-jsx": "node build-simple.js",
+    "build:mini-babel": "node build.js",
+    "dev": "node build-with-babel.js && echo '\n✅ Build complete! Open index.html in your browser.'"
+  },
+  "keywords": ["react", "fiber", "hooks", "jsx"],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {}
+}

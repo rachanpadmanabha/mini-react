@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini React - Step 5: useEffect Hook</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { color: #61dafb; }
+    .info {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .demo-box {
+      background: #fff3e0;
+      padding: 20px;
+      border-radius: 4px;
+      margin: 20px 0;
+      border-left: 4px solid #ff9800;
+    }
+    .timer {
+      text-align: center;
+      padding: 20px;
+      background: #f3e5f5;
+      border-radius: 4px;
+      margin: 15px 0;
+    }
+    .time-display {
+      font-size: 48px;
+      font-weight: bold;
+      color: #9c27b0;
+      margin: 20px 0;
+      font-family: monospace;
+    }
+    button {
+      background: #61dafb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #4fa8c5;
+    }
+    .log {
+      background: #2d2d2d;
+      color: #0f0;
+      padding: 15px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .log-entry {
+      margin: 2px 0;
+    }
+    code {
+      background: #f4f4f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+    pre {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    .visible {
+      background: #e8f5e9;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 10px 0;
+      border: 2px solid #4caf50;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="mini-react.js"></script>
+  <script>
+    const h = MiniReact.createElement;
+    const useHook = MiniReact.useState;
+    const useEffectHook = MiniReact.useEffect;
+
+    let globalLogs = [];
+
+    function addLog(message) {
+      const timestamp = new Date().toLocaleTimeString();
+      globalLogs.push(`[${timestamp}] ${message}`);
+      if (globalLogs.length > 50) globalLogs.shift();
+    }
+
+    // Timer Component - runs on interval
+    function Timer() {
+      const [seconds, setSeconds] = useHook(0);
+
+      // Effect with no dependencies - runs after every render
+      useEffectHook(() => {
+        addLog("⏰ Timer effect running");
+        
+        const interval = setInterval(() => {
+          setSeconds(s => s + 1);
+        }, 1000);
+
+        // Cleanup function - runs before next effect or unmount
+        return () => {
+          addLog("🧹 Timer cleanup - clearing interval");
+          clearInterval(interval);
+        };
+      }, []);  // Empty array = run once on mount
+
+      return h("div", { className: "timer" },
+        h("h3", null, "⏰ Timer"),
+        h("div", { className: "time-display" }, seconds.toString() + "s"),
+        h("p", null, "This timer uses useEffect with an empty dependency array")
+      );
+    }
+
+    // Document Title Updater
+    function TitleUpdater() {
+      const [count, setCount] = useHook(0);
+
+      // Effect with dependencies - runs when count changes
+      useEffectHook(() => {
+        addLog(`📝 Updating document title to: Count: ${count}`);
+        document.title = `Count: ${count}`;
+        
+        return () => {
+          addLog("🧹 Title cleanup");
+          document.title = "Mini React";
+        };
+      }, [count]);  // Only runs when count changes
+
+      return h("div", { className: "demo-box" },
+        h("h3", null, "📝 Document Title Updater"),
+        h("p", null, "Count: ", h("strong", null, count.toString())),
+        h("p", null, "Check the browser tab title!"),
+        h("button", { onClick: () => setCount(count + 1) }, "Increment"),
+        h("p", { style: { fontSize: "12px", color: "#666" } },
+          "Effect only runs when count changes (not on other re-renders)"
+        )
+      );
+    }
+
+    // Conditional Component - shows mount/unmount
+    function ConditionalContent() {
+      const [show, setShow] = useHook(true);
+
+      return h("div", { className: "demo-box" },
+        h("h3", null, "🎭 Mount/Unmount Demo"),
+        h("button", { onClick: () => setShow(!show) },
+          show ? "Hide Component" : "Show Component"
+        ),
+        show ? h(MountableComponent) : null
+      );
+    }
+
+    function MountableComponent() {
+      useEffectHook(() => {
+        addLog("✅ Component MOUNTED");
+        
+        return () => {
+          addLog("❌ Component UNMOUNTED");
+        };
+      }, []);
+
+      return h("div", { className: "visible" },
+        h("p", null, "👋 I'm visible! Check the logs when I mount/unmount.")
+      );
+    }
+
+    // Data Fetcher (simulated)
+    function DataFetcher() {
+      const [userId, setUserId] = useHook(1);
+      const [data, setData] = useHook("Loading...");
+
+      useEffectHook(() => {
+        addLog(`🌐 Fetching data for user ${userId}`);
+        setData("Loading...");
+
+        // Simulate API call
+        const timeout = setTimeout(() => {
+          setData(`User ${userId}: John Doe`);
+          addLog(`✅ Data loaded for user ${userId}`);
+        }, 500);
+
+        return () => {
+          addLog(`🧹 Cleanup - canceling fetch for user ${userId}`);
+          clearTimeout(timeout);
+        };
+      }, [userId]);  // Re-run when userId changes
+
+      return h("div", { className: "demo-box" },
+        h("h3", null, "🌐 Data Fetcher"),
+        h("p", null, "Current user ID: ", h("strong", null, userId.toString())),
+        h("p", null, "Data: ", h("strong", null, data)),
+        h("button", { onClick: () => setUserId(userId + 1) }, "Next User"),
+        h("p", { style: { fontSize: "12px", color: "#666" } },
+          "Effect runs on mount and when userId changes"
+        )
+      );
+    }
+
+    // Logs Display
+    function LogsDisplay() {
+      const [, forceUpdate] = useHook(0);
+
+      useEffectHook(() => {
+        const interval = setInterval(() => {
+          forceUpdate(n => n + 1);
+        }, 100);
+
+        return () => clearInterval(interval);
+      }, []);
+
+      return h("div", { className: "demo-box" },
+        h("h3", null, "📋 Effect Logs"),
+        h("div", { className: "log" },
+          ...globalLogs.slice(-20).reverse().map((log, i) =>
+            h("div", { className: "log-entry", key: i }, log)
+          )
+        ),
+        h("button", { onClick: () => { globalLogs = []; forceUpdate(n => n + 1); } },
+          "Clear Logs"
+        )
+      );
+    }
+
+    // Main App
+    function App() {
+      return h("div", { className: "container" },
+        h("h1", null, "⚡ Mini React - useEffect Hook"),
+        
+        h("div", { className: "info" },
+          h("h2", null, "What is useEffect?"),
+          h("p", null, "useEffect runs side effects AFTER the DOM updates:"),
+          h("pre", null, `useEffect(() => {
+  // Effect code runs after render
+  
+  return () => {
+    // Cleanup runs before next effect
+  };
+}, [dependencies]);`),
+          h("ul", null,
+            h("li", null, h("code", null, "[]"), " - runs once on mount"),
+            h("li", null, h("code", null, "[count]"), " - runs when count changes"),
+            h("li", null, h("code", null, "undefined"), " - runs after every render"),
+            h("li", null, "Return function = cleanup")
+          )
+        ),
+
+        h(Timer),
+        h(TitleUpdater),
+        h(DataFetcher),
+        h(ConditionalContent),
+        h(LogsDisplay),
+
+        h("div", { className: "info" },
+          h("h3", null, "🔑 Key Concepts:"),
+          h("ul", null,
+            h("li", null, "Effects run AFTER the DOM is updated"),
+            h("li", null, "Dependencies control when effects run"),
+            h("li", null, "Cleanup prevents memory leaks"),
+            h("li", null, "Old cleanup runs before new effect")
+          )
+        )
+      );
+    }
+
+    console.log("🚀 Rendering with useEffect!");
+    MiniReact.render(h(App), document.getElementById("root"));
+    console.log("✅ Watch the logs to see effects in action!");
+  </script>
+</body>
+</html>
+

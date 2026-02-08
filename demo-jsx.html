@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini React - With JSX!</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { color: #61dafb; }
+    .counter {
+      text-align: center;
+      padding: 20px;
+      background: #f3e5f5;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .count {
+      font-size: 48px;
+      font-weight: bold;
+      color: #9c27b0;
+      margin: 20px 0;
+    }
+    button {
+      background: #61dafb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #4fa8c5;
+    }
+    .info {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    pre {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    .highlight {
+      background: #ffeb3b;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Load Babel Standalone for JSX transformation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Load our Mini React -->
+  <script src="mini-react.js"></script>
+  
+  <!-- JSX Code! Note type="text/babel" -->
+  <script type="text/babel">
+    // Configure Babel to use our MiniReact.createElement
+    /* @jsx MiniReact.createElement */
+    
+    const { useState, useEffect } = MiniReact;
+
+    // Now we can write REAL JSX! 🎉
+    function Counter() {
+      const [count, setCount] = useState(0);
+
+      useEffect(() => {
+        document.title = `Count: ${count}`;
+      }, [count]);
+
+      return (
+        <div className="counter">
+          <h3>🎯 Counter with JSX</h3>
+          <div className="count">{count}</div>
+          <button onClick={() => setCount(count - 1)}>➖ Decrement</button>
+          <button onClick={() => setCount(count + 1)}>➕ Increment</button>
+          <button onClick={() => setCount(0)}>🔄 Reset</button>
+        </div>
+      );
+    }
+
+    function TodoList() {
+      const [todos, setTodos] = useState(["Learn Fiber", "Build Hooks", "Use JSX"]);
+      const [input, setInput] = useState("");
+
+      const addTodo = () => {
+        if (input.trim()) {
+          setTodos([...todos, input]);
+          setInput("");
+        }
+      };
+
+      return (
+        <div style={{ background: "#fff3e0", padding: "20px", borderRadius: "4px", margin: "20px 0" }}>
+          <h3>📝 Todo List with JSX</h3>
+          <div>
+            <input 
+              type="text"
+              value={input}
+              onInput={(e) => setInput(e.target.value)}
+              placeholder="New todo..."
+              style={{ padding: "10px", fontSize: "16px", marginRight: "5px" }}
+            />
+            <button onClick={addTodo}>Add</button>
+          </div>
+          <ul>
+            {todos.map((todo, i) => (
+              <li key={i}>
+                {todo}
+                <button 
+                  onClick={() => setTodos(todos.filter((_, index) => index !== i))}
+                  style={{ marginLeft: "10px", padding: "5px 10px" }}
+                >
+                  ❌
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    function App() {
+      return (
+        <div className="container">
+          <h1>⚛️ Mini React - With JSX!</h1>
+          
+          <div className="info">
+            <h2>🎉 This is Real JSX!</h2>
+            <p>Look at the code - we're writing <span className="highlight">&lt;div&gt;</span> instead of <code>h("div")</code>!</p>
+            <pre>{`// You write:
+<div className="box">
+  <h1>Hello</h1>
+</div>
+
+// Babel transforms to:
+MiniReact.createElement("div", 
+  { className: "box" },
+  MiniReact.createElement("h1", null, "Hello")
+)`}</pre>
+          </div>
+
+          <Counter />
+          <TodoList />
+
+          <div className="info">
+            <h3>How It Works:</h3>
+            <ol>
+              <li>We load <strong>Babel Standalone</strong> (browser version)</li>
+              <li>Mark script as <code>type="text/babel"</code></li>
+              <li>Add <code>/* @jsx MiniReact.createElement */</code> comment</li>
+              <li>Babel transforms JSX to createElement calls</li>
+              <li>Our MiniReact renders it!</li>
+            </ol>
+          </div>
+
+          <div className="info">
+            <h3>⚠️ Production Note:</h3>
+            <p>In real apps, you'd use a build tool (Vite, Webpack, etc.) to transform JSX at BUILD TIME, not runtime. Babel Standalone is only for demos!</p>
+          </div>
+        </div>
+      );
+    }
+
+    console.log("🚀 Rendering with JSX!");
+    MiniReact.render(<App />, document.getElementById("root"));
+    console.log("✅ Look at the code - it's real JSX!");
+  </script>
+</body>
+</html>
+
